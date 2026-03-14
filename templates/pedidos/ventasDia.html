@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+
+{% block container %}
+<div class="max-w-6xl mx-auto mt-10 bg-white shadow-xl rounded-xl p-8">
+  <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800">Ventas del Día</h1>
+      <p class="text-sm text-gray-600 mt-1">Día consultado: {{ selected_date_text }}</p>
+    </div>
+
+    <form method="GET" action="{{ url_for('pedidos.ventasDia') }}" class="flex gap-3 items-end">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Dia</label>
+        <input type="text" name="dia" value="{{ dia_buscado }}"
+          placeholder="lunes"
+          class="rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-yellow-300 focus:border-yellow-400">
+      </div>
+      <button type="submit"
+        class="text-white bg-[#1A1A1A] hover:bg-gray-800 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5">
+        Ver
+      </button>
+    </form>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="mt-6 p-4 text-green-800 bg-green-100 rounded-lg">{{ messages[0] }}</div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-1 bg-[#F5E6BE] rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-gray-900">Total del Día</h2>
+      <div class="mt-3 text-3xl font-extrabold text-green-800">${{ "%.2f"|format(total_dia) }}</div>
+      <div class="mt-1 text-sm text-gray-700">{{ ventas|length }} venta(s)</div>
+    </div>
+
+    <div class="lg:col-span-2">
+      <h2 class="text-xl font-semibold text-gray-800 mb-3">Total por Cliente</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-600 shadow-md rounded-lg">
+          <thead class="text-xs text-white uppercase bg-[#8B4513]">
+            <tr>
+              <th class="px-6 py-3">Cliente</th>
+              <th class="px-6 py-3">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in resumen_clientes %}
+              <tr class="bg-white border-b hover:bg-gray-50">
+                <td class="px-6 py-4 font-medium text-gray-900">{{ r.nombre }}</td>
+                <td class="px-6 py-4 font-semibold text-green-700">${{ "%.2f"|format(r.total_cliente or 0) }}</td>
+              </tr>
+            {% else %}
+              <tr class="bg-white border-b">
+                <td class="px-6 py-4 text-gray-700" colspan="2">Sin ventas en esta fecha.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-10">
+
+  <h2 class="text-xl font-semibold text-gray-800 mb-4">Ventas (Detalle)</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm text-left text-gray-600 shadow-md rounded-lg">
+      <thead class="text-xs text-white uppercase bg-[#8B4513]">
+        <tr>
+          <th class="px-6 py-3">Día</th>
+          <th class="px-6 py-3">Fecha</th>
+          <th class="px-6 py-3">Cliente</th>
+          <th class="px-6 py-3">Total</th>
+          <th class="px-6 py-3">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pedido, cliente in ventas %}
+          <tr class="bg-white border-b hover:bg-gray-50">
+            <td class="px-6 py-4">{{ ["lunes","martes","miercoles","jueves","viernes","sabado","domingo"][pedido.fecha.weekday()] if pedido.fecha else "" }}</td>
+            <td class="px-6 py-4">{{ pedido.fecha.strftime("%d/%m/%Y %H:%M") if pedido.fecha else "" }}</td>
+            <td class="px-6 py-4 font-medium text-gray-900">{{ cliente.nombre }}</td>
+            <td class="px-6 py-4 font-semibold text-green-700">${{ "%.2f"|format(pedido.total or 0) }}</td>
+            <td class="px-6 py-4">
+              <a href="{{ url_for('pedidos.detalleVenta', id_pedido=pedido.id_pedido) }}"
+                class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-xs px-4 py-2">
+                Ver detalles
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr class="bg-white border-b">
+            <td class="px-6 py-4 text-gray-700" colspan="5">Sin ventas en esta fecha.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

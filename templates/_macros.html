@@ -1,0 +1,36 @@
+{% macro datos(name, placeholder, type='text', value='', disabled=false) %}
+<div class="mb-3">
+  <label for="{{ name }}" class="block text-sm font-medium text-gray-700 mb-1">{{ name }}</label>
+  <input
+    type="{{ type }}"
+    id="{{ name }}"
+    name="{{ name }}"
+    value="{{ value }}"
+    placeholder="{{ placeholder }}"
+    {% if disabled %}disabled{% endif %}
+    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 {% if disabled %}bg-gray-100{% else %}bg-white{% endif %}"
+  >
+</div>
+{% endmacro %}
+
+{% macro campoNuevo(field, disabled=false, readonly=false, value=none, placeholder=none, class_name=none) %}
+  {% set base_class = "w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-yellow-300 focus:border-yellow-400" %}
+  {% set locked_class = " bg-gray-100 cursor-not-allowed" %}
+  {% set final_class = (class_name if class_name else base_class) ~ (locked_class if (disabled or readonly) else "") %}
+
+  {{ field(
+    class=final_class,
+    disabled=("disabled" if disabled else none),
+    readonly=("readonly" if readonly else none),
+    value=(value if value is not none else none),
+    placeholder=(placeholder if placeholder is not none else none)
+  ) | safe }}
+
+  {% if field.errors %}
+    <ul class="mt-1 text-sm text-red-600">
+      {% for error in field.errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endmacro %}

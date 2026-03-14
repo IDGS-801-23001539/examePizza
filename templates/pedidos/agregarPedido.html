@@ -1,0 +1,234 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as macros %}
+
+{% block container %}
+<div class="max-w-7xl mx-auto mt-10">
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+    <div class="xl:col-span-2 bg-white shadow-xl rounded-xl p-8">
+      <h1 class="text-3xl font-bold text-gray-800 mb-6">Realizar Pedido</h1>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="mb-6 p-4 text-green-800 bg-green-100 rounded-lg">{{ messages[0] }}</div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+            <input
+              type="text"
+              id="nombre"
+              name="nombre"
+              value="{{ form.nombre.data or cliente.get('nombre', '') }}"
+              placeholder="Nombre"
+              {% if detalle|length > 0 %}readonly{% endif %}
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-yellow-300 focus:border-yellow-400 {% if detalle|length > 0 %}bg-gray-100 cursor-not-allowed{% endif %}">
+            {% if form.nombre.errors %}
+              <ul class="mt-1 text-sm text-red-600">
+                {% for error in form.nombre.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Direccion</label>
+            <input
+              type="text"
+              id="direccion"
+              name="direccion"
+              value="{{ form.direccion.data or cliente.get('direccion', '') }}"
+              placeholder="Direccion"
+              {% if detalle|length > 0 %}readonly{% endif %}
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-yellow-300 focus:border-yellow-400 {% if detalle|length > 0 %}bg-gray-100 cursor-not-allowed{% endif %}">
+            {% if form.direccion.errors %}
+              <ul class="mt-1 text-sm text-red-600">
+                {% for error in form.direccion.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Telefono</label>
+            <input
+              type="text"
+              id="telefono"
+              name="telefono"
+              value="{{ form.telefono.data or cliente.get('telefono', '') }}"
+              placeholder="Telefono"
+              {% if detalle|length > 0 %}readonly{% endif %}
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-yellow-300 focus:border-yellow-400 {% if detalle|length > 0 %}bg-gray-100 cursor-not-allowed{% endif %}">
+            {% if form.telefono.errors %}
+              <ul class="mt-1 text-sm text-red-600">
+                {% for error in form.telefono.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if detalle|length > 0 %}
+          <div class="mt-4 p-3 rounded-lg bg-yellow-50 text-yellow-900 text-sm">
+            Los datos del cliente estan bloqueados mientras agregas pizzas. Usa "Reiniciar Pedido" si necesitas cambiarlo.
+          </div>
+        {% endif %}
+
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="rounded-xl border border-gray-200 p-5">
+            <h2 class="text-lg font-semibold text-gray-800 mb-3">Tamaño</h2>
+            <div class="space-y-3">
+              {% for option in form.tamano %}
+                <label class="flex items-center gap-3 text-gray-700">
+                  {{ option(class="h-4 w-4 text-yellow-600 focus:ring-yellow-500") }}
+                  <span>{{ option.label.text }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            {% if form.tamano.errors %}
+              <ul class="mt-2 text-sm text-red-600">
+                {% for error in form.tamano.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="rounded-xl border border-gray-200 p-5">
+            <h2 class="text-lg font-semibold text-gray-800 mb-3">Ingredientes</h2>
+            <div class="space-y-3">
+              {% for option in form.ingredientes %}
+                <label class="flex items-center gap-3 text-gray-700">
+                  {{ option(class="h-4 w-4 rounded text-yellow-600 focus:ring-yellow-500") }}
+                  <span>{{ option.label.text }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-gray-200 p-5">
+            <h2 class="text-lg font-semibold text-gray-800 mb-3">Cantidad</h2>
+            <input
+              type="number"
+              id="cantidad"
+              name="cantidad"
+              min="1"
+              value="{{ form.cantidad.data or '' }}"
+              placeholder="Numero de pizzas"
+              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-yellow-300 focus:border-yellow-400">
+            {% if form.cantidad.errors %}
+              <ul class="mt-1 text-sm text-red-600">
+                {% for error in form.cantidad.errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            <div class="mt-6 flex flex-col gap-3">
+              <button type="submit"
+                class="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-6 py-3">
+                Agregar
+              </button>
+
+              <button type="submit" form="reset-form"
+                class="text-white bg-gray-700 hover:bg-gray-800 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-6 py-3">
+                Reiniciar pedido
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <form id="reset-form" action="{{ url_for('pedidos.resetPedido') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      </form>
+
+      <hr class="my-10">
+
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+        <h2 class="text-xl font-semibold text-gray-700">Detalle del Pedido</h2>
+        <div class="text-lg font-bold text-green-800">Total actual: ${{ "%.2f"|format(total_actual) }}</div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-500 shadow-md rounded-lg">
+          <thead class="text-xs text-white uppercase bg-[#8B4513]">
+            <tr>
+              <th class="px-6 py-3">Tamaño</th>
+              <th class="px-6 py-3">Ingredientes</th>
+              <th class="px-6 py-3">Cantidad</th>
+              <th class="px-6 py-3">Subtotal</th>
+              <th class="px-6 py-3">Accion</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pizza in detalle %}
+              <tr class="bg-white border-b hover:bg-gray-50">
+                <td class="px-6 py-4 font-medium text-gray-900">{{ pizza.tamano }}</td>
+                <td class="px-6 py-4">{{ pizza.ingredientes }}</td>
+                <td class="px-6 py-4">{{ pizza.cantidad }}</td>
+                <td class="px-6 py-4 font-semibold text-green-700">${{ "%.2f"|format(pizza.subtotal) }}</td>
+                <td class="px-6 py-4">
+                  <a href="{{ url_for('pedidos.quitarPizza', index=loop.index0) }}"
+                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-xs">
+                    Quitar
+                  </a>
+                </td>
+              </tr>
+            {% else %}
+              <tr class="bg-white border-b">
+                <td colspan="5" class="px-6 py-4 text-gray-700">No hay pizzas agregadas.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-end mt-8">
+        <form action="{{ url_for('pedidos.terminarPedido') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <button type="submit"
+            class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-8 py-3">
+            Terminar
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <aside class="bg-white shadow-xl rounded-xl p-8 h-fit">
+      <h2 class="text-2xl font-bold text-gray-800">Ventas del dia</h2>
+      <p class="text-sm text-gray-600 mt-1">Resumen acumulado del dia actual.</p>
+
+      <div class="mt-6 space-y-3">
+        {% for resumen in resumen_hoy %}
+          <div class="rounded-lg border border-gray-200 p-4">
+            <div class="font-semibold text-gray-900">{{ resumen.nombre }}</div>
+            <div class="text-green-700 font-bold">total ${{ "%.2f"|format(resumen.total_cliente or 0) }}</div>
+          </div>
+        {% else %}
+          <div class="rounded-lg border border-dashed border-gray-300 p-4 text-gray-600">
+            Aun no hay ventas registradas hoy.
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="mt-8 rounded-xl bg-[#F5E6BE] p-5">
+        <div class="text-sm uppercase tracking-wide text-gray-700">Ventas totales del dia</div>
+        <div class="mt-2 text-3xl font-extrabold text-gray-900">${{ "%.2f"|format(total_hoy) }}</div>
+        <div class="mt-1 text-sm text-gray-700">{{ ventas_hoy|length }} venta(s)</div>
+      </div>
+
+      <a href="{{ url_for('pedidos.ventasDia') }}"
+        class="mt-6 inline-flex w-full justify-center text-white bg-[#1A1A1A] hover:bg-gray-800 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-6 py-3">
+        Ver ventas por dia
+      </a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

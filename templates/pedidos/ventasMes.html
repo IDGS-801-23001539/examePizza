@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+
+{% block container %}
+<div class="max-w-6xl mx-auto mt-10 bg-white shadow-xl rounded-xl p-8">
+  <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800">Ventas por Mes</h1>
+      <p class="text-sm text-gray-600 mt-1">{{ month_text }}</p>
+    </div>
+
+    <form method="GET" action="{{ url_for('pedidos.ventasMes') }}" class="flex gap-3 items-end">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Año</label>
+        <input type="number" name="year" value="{{ year }}" min="2000" max="2100"
+          class="w-28 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-yellow-300 focus:border-yellow-400">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Mes</label>
+        <input type="text" name="mes" value="{{ month_input }}" placeholder="marzo"
+          class="w-32 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 focus:ring-2 focus:ring-yellow-300 focus:border-yellow-400">
+      </div>
+      <button type="submit"
+        class="text-white bg-[#1A1A1A] hover:bg-gray-800 focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5">
+        Ver
+      </button>
+    </form>
+  </div>
+
+  <div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-3 bg-[#F5E6BE] rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-gray-900">Total del Mes</h2>
+      <div class="mt-3 text-3xl font-extrabold text-green-800">${{ "%.2f"|format(total_mes) }}</div>
+      <div class="mt-1 text-sm text-gray-700">Del {{ first_day.strftime("%d/%m/%Y") }} al {{ last_day.strftime("%d/%m/%Y") }}</div>
+    </div>
+  </div>
+
+  <hr class="my-10">
+
+  <h2 class="text-xl font-semibold text-gray-800 mb-4">Ventas registradas</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm text-left text-gray-600 shadow-md rounded-lg">
+      <thead class="text-xs text-white uppercase bg-[#8B4513]">
+        <tr>
+          <th class="px-6 py-3">Fecha</th>
+          <th class="px-6 py-3">Cliente</th>
+          <th class="px-6 py-3">Total</th>
+          <th class="px-6 py-3">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pedido, cliente in ventas %}
+          <tr class="bg-white border-b">
+            <td class="px-6 py-4">{{ pedido.fecha.strftime("%d/%m/%Y %H:%M") if pedido.fecha else "" }}</td>
+            <td class="px-6 py-4 font-medium text-gray-900">{{ cliente.nombre }}</td>
+            <td class="px-6 py-4 font-semibold text-green-700">${{ "%.2f"|format(pedido.total or 0) }}</td>
+            <td class="px-6 py-4">
+              <a href="{{ url_for('pedidos.detalleVenta', id_pedido=pedido.id_pedido) }}"
+                class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-xs px-4 py-2">
+                Ver detalles
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr class="bg-white border-b">
+            <td class="px-6 py-4 text-gray-700" colspan="4">Sin ventas en este mes.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
